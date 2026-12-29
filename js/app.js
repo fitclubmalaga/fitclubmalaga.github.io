@@ -202,10 +202,14 @@
         cuerpo.appendChild(fila(d.deudas.n === 1 ? '1 sesión' : d.deudas.n + ' sesiones', d.deudas.total_cent ? euros(d.deudas.total_cent) : '',
           d.deudas.items.map(function (i) { return diaCorto(i.fecha) + ' · ' + i.actividad; }).join(' · ') + '. Puedes abonarlo en tu próxima clase.'));
       }
+      if (d.descuentos && d.descuentos.length) {
+        cuerpo.appendChild(h('div', { clase: 'fila titulo-grupo' }, [h('strong', { texto: 'Tus descuentos' })]));
+        d.descuentos.forEach(function (t) { cuerpo.appendChild(fila(t, '')); });
+      }
       cuerpo.appendChild(h('div', { clase: 'fila titulo-grupo' }, [h('strong', { texto: 'Últimos pagos' })]));
       if (!d.pagos.length) cuerpo.appendChild(fila('Aún no hay pagos', ''));
       d.pagos.forEach(function (p) {
-        cuerpo.appendChild(fila(p.concepto, euros(p.importe_cent), diaCorto(p.fecha) + ' · ' + (p.metodo === 'BIZUM' ? 'Bizum' : 'efectivo') + (p.anulado ? ' · anulado, devuelto ' + euros(p.devuelto_cent) : ''), p.anulado ? 'anulado' : ''));
+        cuerpo.appendChild(fila(p.concepto, euros(p.importe_cent), diaCorto(p.fecha) + ' · ' + (p.metodo === 'BIZUM' ? 'Bizum' : 'efectivo') + (p.descuento_cent ? ' · descuento ' + euros(p.descuento_cent) + (p.descuento ? ' (' + p.descuento + ')' : '') : '') + (p.anulado ? ' · anulado, devuelto ' + euros(p.devuelto_cent) : ''), p.anulado ? 'anulado' : ''));
       });
     }).catch(function (e) { cuerpo.innerHTML = ''; cuerpo.appendChild(h('div', { clase: 'fila' }, [aviso('error', e.mensaje)])); });
     return caja;
@@ -483,8 +487,9 @@
     } else if (u.estado === 'ACTIVO') {
       var avisoCobro = h('div', {});
       nodos.push(h('button', { clase: 'boton secundario', type: 'button', id: 'cobrarFicha', style: 'margin-top:12px', texto: 'Cobrar', alClick: function () {
-        window.FitclubEquipo.hojaCobroFuera(UI, { usuario_id: u.id, nombre: u.nombre, apellidos: u.apellidos }, null, function (r) { avisoCobro.innerHTML = ''; avisoCobro.appendChild(aviso('ok', r.mensaje)); });
+        window.FitclubEquipo.hojaCobroFuera(UI, { usuario_id: u.id, nombre: u.nombre, apellidos: u.apellidos }, function (r) { avisoCobro.innerHTML = ''; avisoCobro.appendChild(aviso('ok', r.mensaje)); });
       } }), avisoCobro);
+      if (window.FitclubDescuentos) nodos.push(window.FitclubDescuentos.premiosDe(UI, u));
       nodos.push(h('p', { clase: 'seccion', texto: 'Rol' }), selectorRol);
       nodos.push(botonAccion('Guardar rol', 'secundario', function () { return Api.llamar('usuarios.cambiarRol', { id: u.id, rol: selectorRol.value }); }));
       nodos.push(botonAccion('Dar de baja del club', 'peligro', function () {
@@ -625,6 +630,7 @@
       ]),
       window.FitclubGuia ? window.FitclubGuia.seccion(UI, u.rol) : null, // solo la guía de su rol
       u.rol === 'USUARIO' ? seccionMisPagos() : null,
+      u.rol === 'BOSS' && window.FitclubDescuentos ? window.FitclubDescuentos.configurar(UI) : null,
       u.rol === 'USUARIO' ? seccionMiSede() : null,
       h('p', { clase: 'seccion', texto: 'Apariencia' }),
       selectorTema(function () { mostrarInicio(estado.inicio); }),

@@ -356,7 +356,9 @@ body { overscroll-behavior-y: contain; } /* sin el «actualizar» propio del nav
 .precios-tres small, .bono-datos small, .bValidaEn small { font-size: 12px; font-weight: 600; color: var(--color-texto-suave); }
 .precios-tres input, .bono-datos input, .precio-fila input { width: 100%; box-sizing: border-box; }
 .bono-fila { border: 1px solid var(--color-linea); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-.bono-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px; align-items: end; }
+.bono-datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.bono-cabeza { display: flex; gap: 8px; align-items: center; }
+.bono-cabeza input { flex: 1; min-width: 0; }
 .bValidaEn { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
 .casilla-mini { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; min-height: 32px; }
 .precio-fila { display: flex; align-items: center; gap: 8px; }
@@ -377,7 +379,7 @@ body { overscroll-behavior-y: contain; } /* sin el «actualizar» propio del nav
 /* Hito 2.2 · Cobrar en la lista */
 .cobrado-hoy { margin: 10px 0 0; font-size: 14px; font-weight: 700; }
 .fila.participante.con-cobro { flex-wrap: wrap; }
-.cobertura { display: block; color: var(--color-texto-suave); font-size: 13px; }
+.fila .principal .cobertura { display: block; white-space: normal; color: var(--color-texto-suave); font-size: 13px; }
 .cobro-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; flex-basis: 100%; margin: -2px 0 0 50px; }
 .cobro-acciones:empty { display: none; }
 .pagar { min-height: 34px; padding: 0 10px; white-space: nowrap; border-radius: 17px; border: 1.5px solid var(--color-acento); background: transparent; color: var(--color-acento); font-size: 14px; font-weight: 700; font-family: inherit; }
@@ -403,6 +405,18 @@ body { overscroll-behavior-y: contain; } /* sin el «actualizar» propio del nav
 #misPagos .que small { color: var(--color-texto-suave); font-size: 13px; }
 #misPagos .fila.anulado .valor { text-decoration: line-through; color: var(--color-texto-suave); }
 .cobro-pendiente .que small { white-space: normal; }
+
+/* Hito 2.4 · descuentos y premios */
+.descuento-otro { display: grid; grid-template-columns: 1fr 72px; gap: 8px; margin: 0 0 10px; }
+.descuento-otro #descuentoMotivo { grid-column: 1 / -1; }
+.cobro-hecho { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: 15px; }
+.hoja-descuento { text-align: left; max-height: 92vh; overflow-y: auto; }
+.hoja-descuento h2 { padding-right: 44px; }
+.hoja-descuento .seccion { margin-left: 0; }
+.hoja-descuento .casilla { min-height: 40px; margin: 0; }
+.casillas-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; margin-bottom: 8px; }
+.conceder-premio { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.conceder-premio select { flex: 1; min-width: 0; }
 
 /* Guía de la app por rol (Perfil → Ayuda, js/guia.js) */
 .fila-guia .principal small { white-space: normal; }

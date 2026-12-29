@@ -16,6 +16,11 @@
     'Nada queda apuntado hasta que pulsas **Guardar lista y cobros**. Si se corta la conexión, vuelve a pulsarlo: no se cobra dos veces.',
     'Quien vino sin pagar y sin bono ni mes queda **pendiente de cobro**.'] };
 
+  var DESCUENTO = { icono: 'reloj', titulo: 'Descuentos al cobrar', puntos: [
+    'Si alguien tiene un descuento de **cumpleaños** 🎂 o un **premio** 🏆, el precio rebajado se propone solo.',
+    'Para poner otro o quitarlo, abre **⋯** (o **Cobrar**) y elige en **Descuento**. Con **Otro, con motivo…** pones tú el % o los euros y escribes por qué.',
+    'El descuento baja lo que se paga hoy, no lo que se debía de otros días. Si anulas el cobro, el descuento se puede volver a usar.'] };
+
   var GUIAS = {
     USUARIO: { titulo: 'Guía para clientes', resumen: 'Reservar, cancelar, tus pagos y tu perfil', apartados: [
       { icono: 'casa', titulo: 'Tu Inicio', puntos: [
@@ -41,9 +46,10 @@
         'Se paga **en persona**, en efectivo o por Bizum, a tu coach o al club. Desde la app no se paga.',
         'Puedes reservar sin bono ni mensualidad. Si vienes y no pagas, la sesión queda pendiente y la abonas otro día.',
         'Si no vienes, no se gasta ninguna sesión de tu bono.',
+        'Si tienes un descuento de cumpleaños o un premio, te sale en la campana y se aplica al pagar.',
         'En **Perfil → Mis pagos** tienes lo que está en vigor, lo pendiente y tus últimos 10 pagos.'] },
       { icono: 'correo', titulo: 'Avisos', puntos: [
-        'La **campana** del Inicio te avisa si tienes algo pendiente de pago, si tu bono se acaba o caduca, o si termina tu mensualidad.',
+        'La **campana** del Inicio te avisa si tienes un descuento, algo pendiente de pago, si tu bono se acaba o caduca, o si termina tu mensualidad.',
         'El número son los avisos que aún no has visto.'] },
       { icono: 'persona', titulo: 'Tu perfil y tu móvil', puntos: PERFIL.concat([
         'Con **Código QR para instalarla** pones la app en la pantalla de inicio o se la pasas a alguien.', SESION,
@@ -62,12 +68,13 @@
         'Si viene alguien sin reserva, pulsa **+ Añadir cliente** y búscalo por su nombre.',
         'Termina con el botón de **guardar**. Puedes pasarla o corregirla hasta 7 días después, salvo que el club fije otro plazo.'] },
       COBRAR_LISTA,
+      DESCUENTO,
       { icono: 'reloj', titulo: 'Deudas y cobros fuera de clase', puntos: [
         'En **Inicio → Pendiente de cobro** ves quién debe de tus actividades, cuánto y desde cuándo.',
         'Pulsa **Cobrar** para saldar la deuda o vender un bono, el mes o el trimestre. También está en la ficha de cada participante.',
         'Solo puedes cobrar a quien ha venido a tus actividades.',
         'Si te equivocas al cobrar en una lista, pulsa **Anular** junto al cobro y escribe el motivo. Puedes anular lo que cobraste tú, hasta 7 días después; el resto, pídeselo al Boss.',
-        'Un cobro hecho fuera de una lista todavía no se puede anular desde la app: revísalo antes de pulsar Cobrar.'] },
+        'Lo cobrado fuera de una lista se anula en **Cobrar**, en la misma persona: abajo salen los últimos cobros, con **Anular**.'] },
       { icono: 'cal', titulo: 'Tus sesiones y actividades', puntos: [
         '**Mis sesiones** reúne las tuyas, con su lista.',
         'En **Semana del club** ves todas. Con **Generar sesiones** creas las de tus lugares: elige actividades y periodo. No duplica las que ya existen.',
@@ -100,6 +107,7 @@
       { icono: 'lista', titulo: 'Actividades y precios', puntos: [
         'En **Agenda → Actividades** crea cada una con su lugar, coach, horario semanal y plazas (vacío es sin límite).',
         'En **Precios** pon la sesión suelta, la mensualidad, el trimestre y los **bonos**. Lo que dejes vacío no se ofrece. Un bono puede valer también en otras actividades.',
+        'En cada **bono** eliges nombre, sesiones, días que dura (vacío = no caduca) y el precio, o el **Dto. %** sobre la sesión suelta.',
         'La **inscripción del club**, con la camiseta, se pone arriba en esa misma pantalla.',
         'Cada actividad puede tener sus propias horas para cancelar y días de apertura. Si los dejas vacíos, valen los generales del club.',
         'Para dejar de usar una actividad, desmárcala como **activa**. **Borrarla** elimina también sus sesiones, reservas y listas, y no se puede deshacer.'] },
@@ -112,12 +120,19 @@
         'Puedes pasar la lista de **cualquier sesión**: tócala en el Inicio, o entra en ella desde la Agenda y pulsa **Participantes y lista**.',
         'Marca **✓ Vino** o **✗ Faltó**, o usa **Marcar a todos como que vinieron**. Con **+ Añadir cliente** apuntas a quien venga sin reserva.'] },
       COBRAR_LISTA,
+      DESCUENTO,
       { icono: 'reloj', titulo: 'Deudas, cobros y anulaciones', puntos: [
         'En **Inicio → Pendiente de cobro** ves todo lo que se debe en el club, de lo más antiguo a lo más reciente.',
         'Pulsa **Cobrar**, ahí o en la ficha de la persona, para saldar deudas o vender un bono, el mes o el trimestre.',
         'Desde el día 22 la mensualidad se propone **proporcional** a los días que quedan. Ese día se puede cambiar en la configuración.',
         'Un cobro hecho en una lista no se borra: se **anula** en esa lista, con un motivo, y queda como devuelto. Tú puedes anular el de cualquiera y cuando quieras.',
-        'Un cobro hecho fuera de una lista todavía no se puede anular desde la app: revísalo antes de pulsar Cobrar.'] },
+        'Lo cobrado fuera de una lista se anula en **Cobrar**, en la misma persona: abajo salen los últimos cobros, con **Anular**.'] },
+      { icono: 'reloj', titulo: 'Crear descuentos y premios', puntos: [
+        'En **Perfil → Descuentos y premios** pulsa **+ Nuevo descuento** y elige cuánto (% o €), en qué y en qué actividades.',
+        'El de **cumpleaños** se aplica los días que elijas, antes y después, o todo el mes. Necesita la fecha de nacimiento de la persona.',
+        'Los que **elige quien cobra** (familiar, estudiante…) les salen a los coaches y a ti al cobrar.',
+        'Un **premio** se concede en **Usuarios**, en la ficha de la persona, y se usa una vez.',
+        'Los descuentos no se borran: quita **Activo** para dejar de usarlos.'] },
       { icono: 'reloj', titulo: 'Reglas del club', puntos: [
         'Se cambian en la hoja de cálculo de la app, en la pestaña **CONFIG**.',
         '**horas_cancelacion**: con cuántas horas hay que cancelar para que no sea tardía. **dias_apertura**: cuántos días antes se abre la inscripción.',

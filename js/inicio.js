@@ -291,7 +291,7 @@
           sec.appendChild(h('div', { clase: 'tarjeta pendiente cobro-pendiente' }, [U.circulo({ nombre: p.nombre, apellidos: p.apellidos }, { clase: 'mini' }),
             h('span', { clase: 'que' }, [h('strong', { texto: (p.nombre + ' ' + p.apellidos).trim() }), h('small', { texto: partes.join(' · ') })]),
             h('button', { type: 'button', clase: 'boton-mini', texto: 'Cobrar', 'aria-label': 'Cobrar a ' + p.nombre, alClick: function () {
-              window.FitclubEquipo.hojaCobroFuera(U, p, d.vendibles_fuera || [], function (r) {
+              window.FitclubEquipo.hojaCobroFuera(U, p, function (r) {
                 pintarSec(r.pendiente); sec.insertBefore(U.aviso('ok', r.mensaje), sec.children[1] || null);
               });
             } })]));
