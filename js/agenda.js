@@ -447,22 +447,12 @@
     }
 
     // ------------------------------------------------ actividades
-    /** Inscripción del club (incluye la camiseta): el Boss la cambia; el coach la ve. */
+    /** Inscripción del club: aquí solo se ve; el Boss la cambia en Dinero → Ajustes. */
     function tarjetaInscripcion(g) {
       var ins = g.inscripcion;
       if (!esBoss) return ins ? h('p', { clase: 'inscripcion-club', texto: 'Inscripción en el club: ' + ins.precio + ' (incluye camiseta)' }) : null;
-      var campo = h('input', { type: 'text', id: 'inscripcionClub', inputmode: 'decimal', autocomplete: 'off', placeholder: 'Sin inscripción', 'aria-label': 'Precio de la inscripción en euros' });
-      campo.value = ins ? importeCampo(ins.precio_cent) : '';
-      var zonaI = h('div', {});
-      var b = h('button', { clase: 'boton-mini', type: 'button', id: 'guardarInscripcion', texto: 'Guardar', alClick: function () {
-        b.disabled = true; zonaI.innerHTML = '';
-        U.Api.llamar('tarifas.guardarClub', { inscripcion: campo.value }).then(function (d) { ui.gestion = d; ui.resultado = d.mensaje; repintar(); })
-          .catch(function (e) { b.disabled = false; zonaI.appendChild(aviso('error', e.mensaje)); });
-      } });
-      return h('div', { clase: 'tarjeta inscripcion-editor' }, [
-        h('p', { clase: 'seccion', style: 'margin:0 0 6px', texto: 'Inscripción del club (incluye camiseta)' }),
-        h('div', { clase: 'precio-fila' }, [campo, h('span', { clase: 'euro', texto: '€' }), b]), zonaI
-      ]);
+      return h('div', { clase: 'grupo', style: 'margin-bottom:12px' }, [h('button', { type: 'button', clase: 'fila', id: 'irInscripcion', alClick: function () { window.FitclubEconomia.abrir(U, 'ajustes'); } }, [
+        h('span', { clase: 'principal' }, [h('span', { texto: 'Inscripción del club' }), h('small', { texto: 'Se cambia en Dinero → Ajustes' })]), h('span', { clase: 'valor', texto: ins ? ins.precio : 'Sin poner' }), U.icono('chev', 18)])]);
     }
 
     function vistaActividades() {

@@ -64,18 +64,24 @@
     return nodos;
   }
 
-  /** Hoja «Perdonar»: qué sesiones (todas marcadas) y el motivo, que es obligatorio. */
-  function hojaPerdonar(U, persona, alHacer) {
+  /** Hoja que sube desde abajo, con título y cerrar (✕, Escape o tocar fuera). Devuelve {cuerpo, cerrar}. */
+  function abrirHoja(U, titulo, clase) {
     var h = U.h, anterior = document.activeElement;
-    var capa = h('div', { clase: 'capa-compartir', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tituloPerdon' });
+    var capa = h('div', { clase: 'capa-compartir', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tituloHoja' });
     function cerrar() { document.removeEventListener('keydown', tecla); capa.remove(); document.body.classList.remove('sin-scroll'); if (anterior && anterior.focus) anterior.focus(); }
     function tecla(e) { if (e.key === 'Escape') cerrar(); }
     capa.addEventListener('click', function (ev) { if (ev.target === capa) cerrar(); });
     document.addEventListener('keydown', tecla);
-    var cuerpo = h('div', {}, [h('p', { clase: 'subtitulo', texto: 'Cargando…' })]);
-    var bCerrar = h('button', { clase: 'cerrar-capa', type: 'button', 'aria-label': 'Cerrar', texto: '✕', alClick: cerrar });
-    capa.appendChild(h('div', { clase: 'caja-compartir hoja-cobro hoja-perdon' }, [bCerrar, h('h2', { id: 'tituloPerdon', texto: 'Perdonar a ' + ((persona.nombre + ' ' + persona.apellidos).trim() || 'esta persona') }), cuerpo]));
+    var cuerpo = h('div', {}), bCerrar = h('button', { clase: 'cerrar-capa', type: 'button', 'aria-label': 'Cerrar', texto: '✕', alClick: cerrar });
+    capa.appendChild(h('div', { clase: 'caja-compartir hoja-cobro ' + clase }, [bCerrar, h('h2', { id: 'tituloHoja', texto: titulo }), cuerpo]));
     document.body.appendChild(capa); document.body.classList.add('sin-scroll'); bCerrar.focus();
+    return { cuerpo: cuerpo, cerrar: cerrar };
+  }
+
+  /** Hoja «Perdonar»: qué sesiones (todas marcadas) y el motivo, que es obligatorio. */
+  function hojaPerdonar(U, persona, alHacer) {
+    var h = U.h, hoja = abrirHoja(U, 'Perdonar a ' + ((persona.nombre + ' ' + persona.apellidos).trim() || 'esta persona'), 'hoja-perdon'), cuerpo = hoja.cuerpo, cerrar = hoja.cerrar;
+    cuerpo.appendChild(h('p', { clase: 'subtitulo', texto: 'Cargando…' }));
     U.Api.llamar('deudas.ver', { usuario_id: persona.usuario_id }).then(function (d) {
       cuerpo.innerHTML = '';
       if (!d.deudas.length) { cuerpo.appendChild(h('p', { clase: 'subtitulo', texto: 'Ya no debe nada.' })); return; }
@@ -102,6 +108,130 @@
       [h('p', { clase: 'subtitulo', texto: 'Deja de deberse y no cuenta como cobrado. Queda apuntado quién lo perdona y por qué.' }),
         h('div', { clase: 'grupo' }, marcas.map(function (m) { return m.nodo; })), U.campo('Motivo (obligatorio)', motivo), error, b].forEach(function (n) { cuerpo.appendChild(n); });
     }).catch(function (e) { cuerpo.innerHTML = ''; cuerpo.appendChild(U.aviso('error', e.mensaje)); });
+  }
+
+  // ---------------------------------------------------------------- camiseta y calcetines de la inscripción (mejora 2.8)
+  function textoPrenda(cat, x) { return cat.nombre + (x.talla ? ' · talla ' + x.talla : ' · sin talla'); }
+  function deCatalogo(catalogo, prenda) { return catalogo.filter(function (c) { return c.prenda === prenda; })[0] || { prenda: prenda, nombre: prenda, tallas: [] }; }
+
+  /** Por cada prenda: si le toca, su talla y si ya se le ha dado. suyas = lo apuntado; sin nada apuntado se propone la camiseta. leer() → lo que espera el servidor. */
+  function camposPrendas(U, catalogo, suyas) {
+    var h = U.h, campos = catalogo.map(function (c) {
+      var x = suyas.filter(function (s) { return s.prenda === c.prenda; })[0], id = 'prenda' + c.prenda;
+      var tallas = x && x.talla && c.tallas.indexOf(x.talla) < 0 ? [x.talla].concat(c.tallas) : c.tallas;
+      var toca = h('input', { type: 'checkbox', id: id }); toca.checked = x ? x.estado !== 'NO_LLEVA' : !suyas.length && c.prenda === 'CAMISETA';
+      var talla = h('select', { id: id + 'Talla', 'aria-label': 'Talla de ' + c.nombre.toLowerCase() }, [h('option', { value: '', texto: 'Sin talla' })].concat(tallas.map(function (t) { return h('option', { value: t, texto: t }); })));
+      talla.value = x ? x.talla : '';
+      var dada = h('input', { type: 'checkbox', id: id + 'Dada' }); dada.checked = !!x && x.estado === 'ENTREGADA';
+      var detalle = h('div', { clase: 'prenda-detalle' }, [talla, h('label', { clase: 'casilla', for: id + 'Dada' }, [dada, h('span', { texto: 'Ya entregado' })])]);
+      function poner() { detalle.hidden = !toca.checked; }
+      toca.addEventListener('change', poner); poner();
+      return { c: c, toca: toca, talla: talla, dada: dada, nodo: h('div', { clase: 'prenda' }, [h('label', { clase: 'casilla prenda-toca', for: id }, [toca, h('span', { texto: c.nombre })]), detalle]) };
+    });
+    return { nodo: h('div', { clase: 'grupo prendas', role: 'group', 'aria-label': 'Qué le toca' }, campos.map(function (f) { return f.nodo; })),
+      leer: function () { var r = {}; campos.forEach(function (f) { r[f.c.prenda] = { toca: f.toca.checked, talla: f.talla.value, entregada: f.dada.checked }; }); return r; } };
+  }
+
+  /** Hoja para apuntar o corregir la entrega de quien ya ha pagado la inscripción. */
+  function hojaEntrega(U, persona, catalogo, suyas, alHacer) {
+    var h = U.h, hoja = abrirHoja(U, 'Lo de ' + (persona.nombre + ' ' + (persona.apellidos || '')).trim(), 'hoja-entrega'), campos = camposPrendas(U, catalogo, suyas), error = h('div', {});
+    var b = h('button', { type: 'button', clase: 'boton', id: 'guardarEntrega', texto: 'Guardar', alClick: function () {
+      error.innerHTML = ''; b.disabled = true; b.textContent = 'Guardando…';
+      U.Api.llamar('entregas.guardar', { usuario_id: persona.usuario_id, prendas: campos.leer() }).then(function (r) { hoja.cerrar(); alHacer(r); })
+        .catch(function (e) { b.disabled = false; b.textContent = 'Guardar'; error.appendChild(U.aviso('error', e.mensaje)); });
+    } });
+    [h('p', { clase: 'subtitulo', texto: 'Marca lo que le toca. Lo que dejes sin marcar no cuenta como pendiente.' }), campos.nodo, error, b].forEach(function (n) { hoja.cuerpo.appendChild(n); });
+  }
+
+  /** Boss: quienes ya la pagaron antes de usar la app, varios a la vez. */
+  function hojaPrevias(U, lista, alHacer) {
+    var h = U.h, hoja = abrirHoja(U, 'Ya la pagaron antes', 'hoja-perdon'), error = h('div', {});
+    var marcas = lista.map(function (p, i) {
+      var c = h('input', { type: 'checkbox', id: 'previa' + i }); c.addEventListener('change', poner);
+      return { c: c, p: p, nodo: h('label', { clase: 'casilla perdon-sesion', for: 'previa' + i }, [c, h('span', { texto: (p.nombre + ' ' + p.apellidos).trim() })]) };
+    });
+    function elegidos() { return marcas.filter(function (m) { return m.c.checked; }); }
+    var todos = h('button', { type: 'button', clase: 'boton enlace', texto: 'Marcar a todos', alClick: function () { var v = elegidos().length < marcas.length; marcas.forEach(function (m) { m.c.checked = v; }); poner(); } });
+    var b = h('button', { type: 'button', clase: 'boton', id: 'confirmarPrevias', alClick: function () {
+      error.innerHTML = ''; b.disabled = true;
+      U.Api.llamar('inscripcion.previa', { ids: elegidos().map(function (m) { return m.p.usuario_id; }), pagada: true }).then(function (r) { hoja.cerrar(); alHacer(r.mensaje); })
+        .catch(function (e) { poner(); error.appendChild(U.aviso('error', e.mensaje)); });
+    } });
+    function poner() { var n = elegidos().length; b.disabled = !n; b.textContent = n ? 'Marcar a ' + plural(n, 'persona', 'personas') : 'Elige a alguien'; todos.textContent = n === marcas.length ? 'Quitar todas las marcas' : 'Marcar a todos'; }
+    poner();
+    [h('p', { clase: 'subtitulo', texto: 'Dejarán de salir sin pagar. No se apunta ningún cobro. Se puede deshacer en «Cobrar», en la ficha de la persona.' }), todos,
+      h('div', { clase: 'grupo' }, marcas.map(function (m) { return m.nodo; })), error, b].forEach(function (n) { hoja.cuerpo.appendChild(n); });
+  }
+
+  /** «Sin pagar la inscripción»: con «Cobrar» en cada uno. null si el club no tiene inscripción. */
+  function seccionSinPagar(U, d, esBoss, alCambiar) {
+    var h = U.h, caja = h('div', {});
+    if (d.precio_cent === null) return null;
+    function pintar(n) {
+      caja.innerHTML = '';
+      caja.appendChild(h('div', { clase: 'grupo' }, d.sin_pagar.slice(0, n).map(function (p) {
+        var nombre = (p.nombre + ' ' + p.apellidos).trim();
+        return h('div', { clase: 'fila' }, [h('span', { clase: 'principal' }, [h('span', { texto: nombre }), p.alta ? h('small', { texto: 'Alta el ' + dma(p.alta) }) : null]),
+          h('button', { type: 'button', clase: 'boton-mini', texto: 'Cobrar', 'aria-label': 'Cobrar la inscripción a ' + nombre, alClick: function () { window.FitclubEquipo.hojaCobroFuera(U, p, function (r) { alCambiar(r.mensaje); }, 'INSCRIPCION'); } })]);
+      })));
+      if (d.sin_pagar.length > n) caja.appendChild(h('button', { type: 'button', clase: 'boton enlace', texto: 'Ver a los ' + d.sin_pagar.length, alClick: function () { pintar(d.sin_pagar.length); } }));
+    }
+    if (d.sin_pagar_n) pintar(5); else caja.appendChild(h('p', { clase: 'subtitulo', texto: 'Todos la han pagado.' }));
+    if (esBoss && d.sin_pagar_n) caja.appendChild(h('button', { type: 'button', clase: 'boton secundario', id: 'yaPagaron', texto: 'Ya la pagaron antes…', alClick: function () { hojaPrevias(U, d.sin_pagar, alCambiar); } }));
+    return seccion(h, 'Sin pagar la inscripción' + (d.sin_pagar_n ? ' · ' + plural(d.sin_pagar_n, 'persona', 'personas') : ''), [caja], 'dineroInscripciones');
+  }
+
+  function ent0(d) { return d.entregas.pendientes.length || d.entregas.hechas.length; } // ¿hay algo que enseñar de entregas?
+  /** Tres accesos arriba de lo pendiente: deudas, inscripciones y entregas. Cada uno baja a su lista. */
+  function resumenPendiente(U, d) {
+    var h = U.h;
+    function ira(id) { return function () { var n = document.getElementById(id); if (n) n.scrollIntoView({ block: 'start', behavior: 'smooth' }); }; }
+    return h('div', { clase: 'datos dinero-datos tres' }, [
+      ficha(h, 'Deben', euros(d.deudas.total_cent), plural(d.deudas.personas_n, 'persona', 'personas'), 'irDeudas', ira('dineroPendiente')),
+      d.inscripciones.precio_cent === null ? null : ficha(h, 'Inscripción', String(d.inscripciones.sin_pagar_n), 'sin pagar', 'irInscripciones', ira('dineroInscripciones')),
+      ent0(d) ? ficha(h, 'Entregas', String(d.entregas.pendientes.length), 'por hacer', 'irEntregas', ira('dineroEntregas')) : null]);
+  }
+
+  /** «Por entregar»: a quién le falta la camiseta o los calcetines, cuántos de cada talla y lo ya entregado. null si nadie ha pagado la inscripción. */
+  function seccionEntregas(U, e, alCambiar) {
+    var h = U.h, hechas = h('div', {});
+    if (!e.pendientes.length && !e.hechas.length) return null;
+    function cambiar(p) { hojaEntrega(U, p, e.catalogo, p.prendas, function (r) { alCambiar(r.mensaje); }); }
+    var faltan = e.catalogo.map(function (c) {
+      var n = {}, total = 0;
+      e.pendientes.forEach(function (p) { p.prendas.forEach(function (x) { if (x.prenda === c.prenda && x.estado === 'PENDIENTE') { n[x.talla] = (n[x.talla] || 0) + 1; total++; } }); });
+      var orden = c.tallas.concat(Object.keys(n).filter(function (t) { return t && c.tallas.indexOf(t) < 0; }), ['']);
+      return total ? fila(h, c.nombre, String(total), orden.filter(function (t) { return n[t]; }).map(function (t) { return n[t] + ' ' + (t ? 'de la ' + t : 'sin talla'); }).join(' · ')) : null;
+    }).filter(Boolean);
+    var nodos = faltan.length ? [h('div', { clase: 'grupo', id: 'entregasTallas' }, faltan)] : [];
+    if (!e.pendientes.length) nodos.push(h('p', { clase: 'subtitulo', texto: 'A nadie le falta nada.' }));
+    e.pendientes.forEach(function (p) {
+      var nombre = (p.nombre + ' ' + p.apellidos).trim();
+      nodos.push(h('div', { clase: 'tarjeta deuda entrega' }, [
+        h('div', { clase: 'deuda-cab' }, [U.circulo({ nombre: p.nombre, apellidos: p.apellidos }, { clase: 'mini' }),
+          h('span', { clase: 'que' }, [h('strong', { texto: nombre }), h('small', { texto: (p.pagada ? 'Pagó la inscripción el ' + dma(p.pagada) : 'Pagó la inscripción antes de usar la app') + (p.prendas.length ? '' : '. Falta apuntar qué le toca.') })]),
+          h('button', { type: 'button', clase: 'boton-mini secundario', texto: p.prendas.length ? 'Cambiar' : 'Apuntar', 'aria-label': (p.prendas.length ? 'Cambiar lo de ' : 'Apuntar lo de ') + nombre, alClick: function () { cambiar(p); } })])
+      ].concat(p.prendas.filter(function (x) { return x.estado !== 'NO_LLEVA'; }).map(function (x) {
+        var c = deCatalogo(e.catalogo, x.prenda);
+        return h('div', { clase: 'entrega-prenda' }, [h('span', { texto: textoPrenda(c, x) }), x.estado === 'ENTREGADA' ? h('small', { texto: '✓ entregado el ' + dma(x.entregado) })
+          : h('button', { type: 'button', clase: 'boton-mini', texto: 'Entregar', 'aria-label': 'Marcar como entregado a ' + nombre + ': ' + c.nombre.toLowerCase(), alClick: function (ev) {
+            var b = ev.currentTarget, una = {}; una[x.prenda] = { toca: true, talla: x.talla, entregada: true }; b.disabled = true;
+            U.Api.llamar('entregas.guardar', { usuario_id: p.usuario_id, prendas: una }).then(function () { alCambiar(c.nombre + ' de ' + p.nombre + ': entregado.'); }).catch(function (er) { b.disabled = false; window.alert(er.mensaje); });
+          } })]);
+      }))));
+    });
+    function pintarHechas(n) {
+      hechas.innerHTML = '';
+      hechas.appendChild(h('div', { clase: 'grupo' }, e.hechas.slice(0, n).map(function (p) {
+        var lleva = p.prendas.filter(function (x) { return x.estado === 'ENTREGADA'; });
+        return h('div', { clase: 'fila' }, [h('span', { clase: 'principal' }, [h('span', { texto: (p.nombre + ' ' + p.apellidos).trim() }),
+          h('small', { texto: lleva.length ? lleva.map(function (x) { return textoPrenda(deCatalogo(e.catalogo, x.prenda), x) + ', el ' + dma(x.entregado) + (x.por ? ' (' + x.por + ')' : ''); }).join('; ') : 'No le toca nada' })]),
+          h('button', { type: 'button', clase: 'boton-mini secundario', texto: 'Cambiar', 'aria-label': 'Cambiar lo de ' + p.nombre, alClick: function () { cambiar(p); } })]);
+      })));
+      if (e.hechas.length > n) hechas.appendChild(h('button', { type: 'button', clase: 'boton enlace', texto: 'Ver más', alClick: function () { pintarHechas(e.hechas.length); } }));
+    }
+    if (e.hechas.length) { pintarHechas(3); nodos.push(h('p', { clase: 'seccion', texto: 'Ya entregado' }), hechas); }
+    return seccion(h, 'Por entregar' + (e.pendientes.length ? ' · ' + plural(e.pendientes.length, 'persona', 'personas') : ''), nodos, 'dineroEntregas');
   }
 
   function listaPerdonadas(U, lista, alCambiar) {
@@ -164,7 +294,11 @@
           return fila(h, nombreMes(c.mes).charAt(0).toUpperCase() + nombreMes(c.mes).slice(1), euros(c.comision_cent), (c.porcentajes.length ? c.porcentajes.map(pct).join(' y ') + ' de ' : '') + euros(c.base_cent) + ' cobrados en tus actividades');
         }))], 'dineroComision'));
         var pend = seccion(h, 'Pendiente de cobro' + (d.deudas.total_cent ? ' · ' + euros(d.deudas.total_cent) : ''), listaDeudas(U, d.deudas, recargar), 'dineroPendiente');
+        if (d.inscripciones.precio_cent !== null || ent0(d)) caja.appendChild(resumenPendiente(U, d));
         caja.appendChild(pend);
+        var sin = seccionSinPagar(U, d.inscripciones, false, recargar), ent = seccionEntregas(U, d.entregas, recargar);
+        if (sin) caja.appendChild(sin);
+        if (ent) caja.appendChild(ent);
         if (d.perdonadas.length) caja.appendChild(seccion(h, 'Perdonado hace poco', [listaPerdonadas(U, d.perdonadas, recargar)], 'dineroPerdonado'));
         caja.appendChild(seccion(h, 'Tus últimos cobros', [d.ultimos.length ? listaUltimos(U, d.ultimos) : h('p', { clase: 'subtitulo', texto: 'Aún no has cobrado nada.' })], 'dineroUltimos'));
         if (estado.seg === 'pendiente' && !mensaje) pend.scrollIntoView({ block: 'start' });
@@ -237,16 +371,35 @@
       cuerpo.appendChild(seccion(h, 'Por persona', d.coaches.length ? d.coaches.map(function (c) { return tarjetaCoach(d, c); }) : [h('p', { clase: 'subtitulo', texto: 'Aún no hay coaches.' })]));
     }
     function verPendiente(d) {
+      if (d.inscripciones.precio_cent !== null || ent0(d)) cuerpo.appendChild(resumenPendiente(U, d));
       cuerpo.appendChild(seccion(h, 'Pendiente de cobro' + (d.deudas.total_cent ? ' · ' + euros(d.deudas.total_cent) : ''), listaDeudas(U, d.deudas, recargar), 'dineroPendiente'));
+      var sin = seccionSinPagar(U, d.inscripciones, true, recargar), ent = seccionEntregas(U, d.entregas, recargar);
+      if (sin) cuerpo.appendChild(sin);
+      if (ent) cuerpo.appendChild(ent);
       if (d.perdonadas.length) cuerpo.appendChild(seccion(h, 'Perdonado hace poco', [listaPerdonadas(U, d.perdonadas, recargar)], 'dineroPerdonado'));
       cuerpo.appendChild(seccion(h, 'Bonos que caducan en 7 días', [d.bonos.length ? h('div', { clase: 'grupo' }, d.bonos.map(function (b) {
         return fila(h, b.nombre, 'hasta el ' + dma(b.hasta), b.actividad + ' · ' + (b.quedan === 1 ? 'le queda 1 sesión' : 'le quedan ' + b.quedan + ' sesiones'));
       })) : h('p', { clase: 'subtitulo', texto: 'Ninguno.' })]));
     }
-    function verAjustes() {
+    /** Precio de la inscripción (vacío = no hay) y tallas que se ofrecen. */
+    function ajustesInscripcion(d) {
+      var ins = d.inscripciones.precio_cent;
+      var precio = h('input', { type: 'text', id: 'inscripcionClub', inputmode: 'decimal', autocomplete: 'off', placeholder: 'Sin inscripción' }); precio.value = ins === null ? '' : euros(ins).replace(/[^\d,]/g, '');
+      var tallas = d.entregas.catalogo.map(function (c) { var i = h('input', { type: 'text', id: 'tallas' + c.prenda, autocomplete: 'off' }); i.value = c.tallas.join(', '); return { c: c, i: i }; });
+      var error = h('div', {}), b = h('button', { type: 'button', clase: 'boton', id: 'guardarInscripcion', texto: 'Guardar', alClick: function () {
+        var t = {}; tallas.forEach(function (x) { t[x.c.prenda] = x.i.value; });
+        error.innerHTML = ''; b.disabled = true; b.textContent = 'Guardando…';
+        U.Api.llamar('tarifas.guardarClub', { inscripcion: precio.value, tallas: t }).then(function (r) { recargar(r.mensaje); })
+          .catch(function (e) { b.disabled = false; b.textContent = 'Guardar'; error.appendChild(U.aviso('error', e.mensaje)); });
+      } });
+      return seccion(h, 'Inscripción del club', [h('div', { clase: 'tarjeta' }, [U.campo('Precio en euros (vacío = sin inscripción)', precio)]
+        .concat(tallas.map(function (x) { return U.campo('Tallas de ' + x.c.nombre.toLowerCase() + ', separadas por comas', x.i); }), [error, b]))], 'ajustesInscripcion');
+    }
+    function verAjustes(d) {
+      cuerpo.appendChild(ajustesInscripcion(d));
       cuerpo.appendChild(window.FitclubDescuentos.configurar(U));
       cuerpo.appendChild(seccion(h, 'Precios', [h('div', { clase: 'grupo' }, [h('button', { type: 'button', clase: 'fila', id: 'irPrecios', alClick: function () { U.irA('agenda'); } }, [
-        h('span', { clase: 'principal' }, [h('span', { texto: 'Precios, bonos e inscripción' }), h('small', { texto: 'Se ponen en Agenda → Actividades' })]), U.icono('chev', 18)])])]));
+        h('span', { clase: 'principal' }, [h('span', { texto: 'Precios y bonos de cada actividad' }), h('small', { texto: 'Se ponen en Agenda → Actividades' })]), U.icono('chev', 18)])])]));
     }
     function tarjetaCoach(d, c) {
       var zona = h('div', {});
@@ -288,6 +441,6 @@
     return [segmento, cuerpo];
   }
 
-  window.FitclubEconomia = { seccionInicio: seccionInicio, vista: function (U, u) { return u.rol === 'BOSS' ? vistaBoss(U) : vistaCoach(U); },
+  window.FitclubEconomia = { abrir: abrir, camposPrendas: camposPrendas, hojaEntrega: hojaEntrega, seccionInicio: seccionInicio, vista: function (U, u) { return u.rol === 'BOSS' ? vistaBoss(U) : vistaCoach(U); },
     reiniciar: function () { estado = { seg: 'resumen', mes: null, datos: null }; } };
 })();

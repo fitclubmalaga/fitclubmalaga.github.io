@@ -72,7 +72,8 @@
       { icono: 'dinero', titulo: 'Deudas y cobros fuera de clase', puntos: [
         'En **Dinero → Pendiente de cobro** ves quién debe de tus actividades, cuánto y desde cuándo.',
         'Pulsa **Cobrar** para saldar la deuda o vender un bono, el mes, el trimestre o la **inscripción del club**. También está en la ficha de cada participante.',
-        'La inscripción se cobra una vez por persona y no lleva comisión.',
+        'La inscripción se cobra una vez por persona y no lleva comisión. Al cobrarla marcas si le toca **camiseta**, **calcetines** o las dos cosas, la talla y si ya se lo has dado.',
+        'En **Dinero** ves también quién está **Sin pagar la inscripción** y, en **Por entregar**, a quién le falta algo y cuántas prendas de cada talla. Pulsa **Entregar** cuando se lo des, o **Cambiar** para corregir la talla.',
         'Con **Perdonar** eliges qué sesiones dejan de deberse. Tienes que escribir el **motivo**. Si te equivocas, pulsa **Deshacer** en «Perdonado hace poco».',
         'Solo puedes cobrar a quien ha venido a tus actividades.',
         'Si te equivocas al cobrar en una lista, pulsa **Anular** junto al cobro y escribe el motivo. Puedes anular lo que cobraste tú, hasta 7 días después; el resto, pídeselo al Boss.',
@@ -114,7 +115,7 @@
         'En **Agenda → Actividades** crea cada una con su lugar, coach, horario semanal y plazas (vacío es sin límite).',
         'En **Precios** pon la sesión suelta, la mensualidad, el trimestre y los **bonos**. Lo que dejes vacío no se ofrece. Un bono puede valer también en otras actividades.',
         'En cada **bono** eliges nombre, sesiones, días que dura (vacío = no caduca) y el precio, o el **Dto. %** sobre la sesión suelta.',
-        'La **inscripción del club**, con la camiseta, se pone arriba en esa misma pantalla.',
+        'El precio de la **inscripción del club** y las tallas de camiseta y calcetines se ponen en **Dinero → Ajustes**.',
         'Cada actividad puede tener sus propias horas para cancelar y días de apertura. Si los dejas vacíos, valen los generales del club.',
         'Para dejar de usar una actividad, desmárcala como **activa**. **Borrarla** elimina también sus sesiones, reservas y listas, y no se puede deshacer.'] },
       { icono: 'cal', titulo: 'Sesiones de la agenda', puntos: [
@@ -130,6 +131,9 @@
       { icono: 'dinero', titulo: 'Deudas, cobros y anulaciones', puntos: [
         'En **Dinero → Pendiente** ves todo lo que se debe en el club, de lo más antiguo a lo más reciente.',
         'Pulsa **Cobrar**, ahí o en la ficha de la persona, para saldar deudas o vender un bono, el mes, el trimestre o la **inscripción** (una vez por persona, sin comisión).',
+        'Al cobrar la inscripción marcas si le toca **camiseta**, **calcetines** o las dos cosas, la talla y si ya se lo has dado. En **Dinero → Pendiente → Por entregar** ves a quién le falta algo y cuántas prendas de cada talla.',
+        'En **Sin pagar la inscripción** están los clientes que aún no la han pagado en la app. Si ya la pagaron antes, márcalos con **Ya la pagaron antes**: no se apunta ningún cobro.',
+        'Pulsa **Entregar** cuando se lo des, o **Cambiar** para corregirlo.',
         'Con **Perdonar** eliges qué sesiones dejan de deberse y escribes el **motivo**. Los coaches también pueden, solo en sus actividades. Queda apuntado quién lo hizo y tú puedes **Deshacer** cualquiera.',
         'Desde el día 22 la mensualidad se propone **proporcional** a los días que quedan. Ese día se puede cambiar en la configuración.',
         'Un cobro hecho en una lista no se borra: se **anula** en esa lista, con un motivo, y queda como devuelto. Tú puedes anular el de cualquiera y cuando quieras.',
