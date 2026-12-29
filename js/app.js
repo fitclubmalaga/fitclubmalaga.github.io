@@ -31,6 +31,7 @@
     casa: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     correo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    dinero: '<rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
     pin: '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     mapa: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'
@@ -553,6 +554,7 @@
       : actual.id === 'sesiones' && u.rol === 'COACH' && window.VistaCoachSesiones ? window.VistaCoachSesiones(UI, u)
       : actual.id === 'participantes' && u.rol === 'COACH' && window.VistaParticipantes ? window.VistaParticipantes(UI, u)
       : actual.id === 'resumen' && u.rol === 'BOSS' && window.VistaResumen ? window.VistaResumen(UI, u)
+      : actual.id === 'dinero' && u.rol !== 'USUARIO' && window.FitclubEconomia ? window.FitclubEconomia.vista(UI, u)
       : actual.id === 'agenda' && window.VistaAgenda ? window.VistaAgenda(UI, u)
       : actual.id === 'reservas' && u.rol === 'USUARIO' && window.VistaReservas ? window.VistaReservas(UI, u) : vistaProximamente(actual);
     pintar([cabecera].concat(vista), true);
@@ -562,6 +564,7 @@
     var menu = (estado.inicio && estado.inicio.menu) || [];
     var avisos = (estado.inicio && estado.inicio.avisos) || {};
     $pestanasInt.innerHTML = '';
+    $pestanasInt.classList.toggle('cinco', menu.length > 4);
     menu.forEach(function (m) {
       var n = avisos[m.id] || 0;
       $pestanasInt.appendChild(h('button', { type: 'button', 'aria-current': m.id === estado.pestana ? 'page' : false,
@@ -630,7 +633,6 @@
       ]),
       window.FitclubGuia ? window.FitclubGuia.seccion(UI, u.rol) : null, // solo la guía de su rol
       u.rol === 'USUARIO' ? seccionMisPagos() : null,
-      u.rol === 'BOSS' && window.FitclubDescuentos ? window.FitclubDescuentos.configurar(UI) : null,
       u.rol === 'USUARIO' ? seccionMiSede() : null,
       h('p', { clase: 'seccion', texto: 'Apariencia' }),
       selectorTema(function () { mostrarInicio(estado.inicio); }),
@@ -655,7 +657,7 @@
   function botonSalir() {
     return h('button', { clase: 'boton secundario', type: 'button', texto: 'Cerrar sesión en este móvil', alClick: function (ev) {
       ev.target.disabled = true;
-      var fin = function () { Api.olvidarSesion(); estado.pestana = null; if (window.VistaAgenda) window.VistaAgenda.reiniciar(); if (window.VistaReservas) window.VistaReservas.reiniciar(); if (window.FitclubEquipo) window.FitclubEquipo.reiniciar(); if (window.VistaInicio) window.VistaInicio.reiniciar(); pantallaBienvenida(); };
+      var fin = function () { Api.olvidarSesion(); estado.pestana = null; if (window.VistaAgenda) window.VistaAgenda.reiniciar(); if (window.VistaReservas) window.VistaReservas.reiniciar(); if (window.FitclubEquipo) window.FitclubEquipo.reiniciar(); if (window.VistaInicio) window.VistaInicio.reiniciar(); if (window.FitclubEconomia) window.FitclubEconomia.reiniciar(); pantallaBienvenida(); };
       Api.llamar('acceso.cerrarSesion').then(fin, fin);
     } });
   }

@@ -1,4 +1,4 @@
-// Hito 2.4 · Descuentos y premios. El Boss los configura en Perfil y concede premios en la ficha de cada persona.
+// Hito 2.4 · Descuentos y premios. El Boss los configura en Dinero → Ajustes y concede premios en la ficha de cada persona.
 // Aplicarlos al cobrar está en equipo.js (campoDescuento). El servidor (17_Descuentos.gs) lo comprueba todo.
 (function () {
   'use strict';
@@ -15,7 +15,7 @@
       d.regla === 'CUMPLEANOS' ? (d.ventana === 'MES' ? 'todo el mes' : d.dias_antes || d.dias_despues ? d.dias_antes + ' días antes y ' + d.dias_despues + ' después' : 'solo el día') : ''].filter(Boolean).join(' · ');
   }
 
-  /** Sección «Descuentos y premios» del Perfil del Boss. */
+  /** Sección «Descuentos y premios» (Boss, Dinero → Ajustes). */
   function configurar(U) {
     var h = U.h, caja = h('div', { id: 'descuentos' }, [h('p', { clase: 'seccion', texto: 'Descuentos y premios' })]);
     var cuerpo = h('div', {}, [h('p', { clase: 'subtitulo', texto: 'Cargando…' })]);

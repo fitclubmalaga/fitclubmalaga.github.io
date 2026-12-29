@@ -501,6 +501,8 @@
           var partes = [plural(r.sesiones, 'sesión', 'sesiones'), plural(r.reservas, 'reserva', 'reservas'), plural(r.asistencias, 'marca de asistencia', 'marcas de asistencia')];
           caja.appendChild(h('p', { clase: 'borrar-resumen' }, ['Se borrará «', h('strong', { texto: r.nombre }), '» con ' + partes.join(', ') + '. No se puede deshacer.']));
           if (r.futuras_con_reserva) caja.appendChild(aviso('error', plural(r.futuras_con_reserva, 'sesión próxima tiene', 'sesiones próximas tienen') + ' gente apuntada. No se les avisa: díselo tú antes.'));
+          if (r.derechos) caja.appendChild(aviso('error', plural(r.derechos, 'bono o cuota en vigor dejará', 'bonos o cuotas en vigor dejarán') + ' de servir. El dinero cobrado no se devuelve solo: si hace falta, anula antes esos cobros.'));
+          if (r.deudas) caja.appendChild(aviso('error', plural(r.deudas, 'sesión sigue', 'sesiones siguen') + ' sin pagar' + (r.deudas_cent ? ' (' + (r.deudas_cent / 100).toFixed(2).replace('.', ',').replace(',00', '') + ' €)' : '') + '. La deuda se mantiene, pero después solo podrá cobrarla el Boss.'));
           var conf = h('input', { type: 'text', id: 'aConfirmar', autocomplete: 'off', placeholder: r.nombre });
           caja.appendChild(U.campo('Para confirmar, escribe el nombre de la actividad', conf));
           var zonaB = h('div', {});
