@@ -568,7 +568,7 @@
       } });
       cuerpo.appendChild(h('button', { clase: 'cerrar-capa', type: 'button', 'aria-label': 'Cerrar', texto: '✕', alClick: cerrar }));
       cuerpo.appendChild(h('h2', { texto: 'Cobrar a ' + (persona.nombre + ' ' + (persona.apellidos || '')).trim() }));
-      cuerpo.appendChild(h('p', { clase: 'subtitulo', texto: debe ? 'Debe ' + eurosLlano(debe) + '.' : 'No debe nada de tus actividades.' }));
+      cuerpo.appendChild(h('p', { clase: 'subtitulo', texto: (debe ? 'Debe ' + eurosLlano(debe) + '.' : 'No debe nada de tus actividades.') + (o.inscripcion_pagada ? ' Inscripción pagada el ' + diaMes(o.inscripcion_pagada) + ' de ' + o.inscripcion_pagada.slice(0, 4) + '.' : '') }));
       [h('label', { clase: 'campo' }, [h('span', { texto: 'Qué paga' }), vender]), dto.nodo, campoImporte, casilla, seg, error, bCobrar].forEach(function (n) { cuerpo.appendChild(n); });
       if (o.pagos.length) {
         cuerpo.appendChild(h('p', { clase: 'seccion', texto: 'Cobrado fuera de una sesión' }));

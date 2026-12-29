@@ -243,7 +243,7 @@
       var n = d.pendiente.altas_total + d.pendiente.listas_sin_pasar.length + d.pendiente.bajas_por_revisar + cobroN(d);
       var hh = d.hero;
       caja.appendChild(heroe([
-        cabeceraHeroe(campana(n, function () { var el = caja.querySelector('#inicioPendiente'); if (el) el.scrollIntoView({ behavior: 'smooth' }); })),
+        cabeceraHeroe(campana(n, irPendiente)),
         h('h1', { clase: 'heroe-saludo', texto: saludo() + ', ' + usuario.nombre }),
         cifra('Reservas de hoy', hh.ocupacion !== null ? hh.ocupacion + ' % de ocupación' : null, String(hh.reservas_hoy), hh.plazas_hoy ? '/ ' + hh.plazas_hoy + ' plazas' : plural(hh.sesiones_hoy, 'sesión', 'sesiones'), hh.ocupacion),
         h('div', { clase: 'heroe-datos' }, [
@@ -268,7 +268,6 @@
         h('span', { clase: 'que' }, [h('strong', { texto: plural(d.pendiente.bajas_por_revisar, 'baja pedida por un coach', 'bajas pedidas por coaches') }), h('small', { texto: 'Revísalas en Usuarios' })]),
         h('button', { type: 'button', clase: 'boton-mini secundario', texto: 'Ver', alClick: function () { U.irA('usuarios'); } })]));
       if (pend.length) caja.appendChild(h('section', { id: 'inicioPendiente', clase: 'inicio-seccion', 'aria-label': 'Pendiente de ti' }, [titulo('Pendiente de ti')].concat(pend)));
-      seccionCobro(d);
       var dinero = window.FitclubEconomia.seccionInicio(U, d); if (dinero) caja.appendChild(dinero); // hito 2.5
     }
     function icono(nombre, color, fondo) {
@@ -276,32 +275,9 @@
       el.appendChild(svg(nombre, 20));
       return el;
     }
-    // Hito 2.3 · «Pendiente de cobro»: quién debe (coach: de sus actividades; Boss: todas) y «Cobrar» sin estar en una sesión.
+    // Quién debe y lo cobrado se ven en la pestaña Dinero (hito 2.7); aquí solo cuentan para la campana.
     function cobroN(d) { return d.pendiente && d.pendiente.cobro ? d.pendiente.cobro.personas_n : 0; }
-    function eurosTxt(c) { c = Math.round(Number(c) || 0); var e = Math.floor(c / 100), r = c % 100; return e + (r ? ',' + (r < 10 ? '0' : '') + r : '') + ' €'; }
-    function seccionCobro(d) {
-      var pc = d.pendiente && d.pendiente.cobro;
-      if (!pc || !pc.personas_n) return;
-      var sec = h('section', { id: 'pendienteCobro', clase: 'inicio-seccion', 'aria-label': 'Pendiente de cobro' });
-      function pintarSec(pc2) {
-        sec.innerHTML = '';
-        if (!pc2.personas_n) { sec.appendChild(titulo('Pendiente de cobro')); sec.appendChild(h('p', { clase: 'subtitulo', texto: 'Nadie debe nada.' })); return; }
-        sec.appendChild(titulo('Pendiente de cobro · ' + eurosTxt(pc2.total_cent)));
-        pc2.personas.forEach(function (p) {
-          var partes = [p.total_cent ? eurosTxt(p.total_cent) : null, plural(p.n, 'sesión', 'sesiones'), 'desde el ' + diaMes(p.desde), p.actividades.join(', ')].filter(Boolean);
-          sec.appendChild(h('div', { clase: 'tarjeta pendiente cobro-pendiente' }, [U.circulo({ nombre: p.nombre, apellidos: p.apellidos }, { clase: 'mini' }),
-            h('span', { clase: 'que' }, [h('strong', { texto: (p.nombre + ' ' + p.apellidos).trim() }), h('small', { texto: partes.join(' · ') })]),
-            h('button', { type: 'button', clase: 'boton-mini', texto: 'Cobrar', 'aria-label': 'Cobrar a ' + p.nombre, alClick: function () {
-              window.FitclubEquipo.hojaCobroFuera(U, p, function (r) {
-                pintarSec(r.pendiente); sec.insertBefore(U.aviso('ok', r.mensaje), sec.children[1] || null);
-              });
-            } })]));
-        });
-        if (pc2.personas_n > pc2.personas.length) sec.appendChild(h('p', { clase: 'subtitulo', texto: 'Y ' + (pc2.personas_n - pc2.personas.length) + ' personas más.' }));
-      }
-      pintarSec(pc);
-      caja.appendChild(sec);
-    }
+    function irPendiente() { var el = caja.querySelector('#inicioPendiente') || caja.querySelector('#miCaja'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
     function filaListaSinPasar(l, conCoach) {
       return h('div', { clase: 'tarjeta pendiente' }, [icono('lista', '#B45309', '#FEF3C7'),
         h('span', { clase: 'que' }, [h('strong', { texto: 'Lista sin pasar: ' + l.actividad }),
@@ -352,7 +328,7 @@
       var hh = d.hero;
       var n = d.revisar.listas_sin_pasar.length + d.revisar.faltan_seguido.length + cobroN(d);
       caja.appendChild(heroe([
-        cabeceraHeroe(campana(n, function () { var el = caja.querySelector('#inicioPendiente'); if (el) el.scrollIntoView({ behavior: 'smooth' }); })),
+        cabeceraHeroe(campana(n, irPendiente)),
         h('h1', { clase: 'heroe-saludo', texto: 'Hola, ' + usuario.nombre }),
         cifra(hh.sesiones_hoy === 1 ? 'Apuntados hoy en tu sesión' : hh.sesiones_hoy ? 'Apuntados hoy en tus ' + hh.sesiones_hoy + ' sesiones' : 'Hoy no tienes sesiones',
           hh.listas_total ? 'Listas: ' + hh.listas_pasadas + ' de ' + hh.listas_total : null,
@@ -375,7 +351,6 @@
             h('small', { texto: p.ultima_vez ? 'Última vez que vino: ' + diaMes(p.ultima_vez) : 'Aún no ha venido ninguna vez' })])]));
       });
       if (rev.length) caja.appendChild(h('section', { id: 'inicioPendiente', clase: 'inicio-seccion', 'aria-label': 'Para revisar' }, [titulo('Para revisar')].concat(rev)));
-      seccionCobro(d);
       var dinero = window.FitclubEconomia.seccionInicio(U, d); if (dinero) caja.appendChild(dinero); // hito 2.5
     }
 

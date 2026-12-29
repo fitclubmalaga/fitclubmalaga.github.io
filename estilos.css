@@ -436,9 +436,8 @@ body { overscroll-behavior-y: contain; } /* sin el «actualizar» propio del nav
 
 /* Hito 2.5 · caja, comisiones y panel del Boss (js/economia.js) */
 .economia .principal small { white-space: normal; }
-.economia .valor, .hoja-panel .valor { font-weight: 700; color: var(--color-texto); white-space: nowrap; }
-.hoja-panel { text-align: left; height: 92vh; }
-.panel-mes { display: flex; align-items: center; gap: 8px; padding-right: 48px; margin-bottom: 12px; }
+.economia .valor, .dinero .valor { font-weight: 700; color: var(--color-texto); white-space: nowrap; }
+.panel-mes { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .panel-mes h2 { flex: 1; margin: 0; font-size: 19px; text-align: center; text-transform: capitalize; }
 .panel-mes .boton-mini { width: 44px; min-height: 44px; padding: 0; font-size: 20px; }
 .panel-total { display: flex; flex-direction: column; gap: 2px; padding: 16px; }
@@ -456,5 +455,38 @@ body { overscroll-behavior-y: contain; } /* sin el «actualizar» propio del nav
 .panel-caja b { color: var(--color-texto); }
 .panel-form { margin-top: 12px; }
 .panel-form .subtitulo { margin: 0 0 8px; font-size: 13px; }
-.hoja-panel .fila .principal small { white-space: normal; }
-.hoja-panel .aviso { margin-bottom: 8px; }
+.dinero .fila .principal small { white-space: normal; }
+.dinero > .aviso { margin-bottom: 8px; }
+
+/* Hito 2.7 · pestaña Dinero (js/economia.js) */
+.dinero.cargando-datos { opacity: .55; }
+.dinero .datos { margin-top: 10px; }
+button.dato { border: 0; text-align: left; }
+.dinero-datos .dato { display: flex; flex-direction: column; }
+.dinero-datos .dato strong { font-size: 21px; font-weight: 800; }
+button.dato small:last-child { color: var(--color-acento); font-weight: 600; }
+.dinero .anulado .principal span, .dinero .anulado .valor { text-decoration: line-through; color: var(--color-texto-suave); }
+.grafico { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; margin-top: 10px; padding: 14px 8px 8px; }
+.grafico button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; border-radius: 10px; background: none; }
+.grafico .cifra { height: 16px; font-size: 12px; font-weight: 700; line-height: 16px; white-space: nowrap; color: var(--color-texto); }
+.grafico .columna { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 96px; border-bottom: 1px solid var(--color-linea); }
+.grafico .columna > span { width: 22px; border-radius: 4px 4px 0 0; background: var(--color-acento); opacity: .4; }
+.grafico button[aria-pressed=true] .columna > span { opacity: 1; }
+.grafico .mes { font-size: 12px; color: var(--color-texto-suave); padding-bottom: 4px; }
+.grafico button[aria-pressed=true] .mes { font-weight: 700; color: var(--color-texto); }
+.tarjeta.deuda { margin-bottom: 8px; padding: 14px 16px; }
+.deuda-cab { display: flex; align-items: flex-start; gap: 12px; }
+.deuda-cab .que { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.deuda-cab small { color: var(--color-texto-suave); font-size: 13px; }
+.deuda-cab .cuanto { font-weight: 700; white-space: nowrap; }
+.deuda-botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.deuda-botones .boton-mini, .dinero .fila .boton-mini { min-height: 44px; flex: none; }
+.hoja-perdon .grupo { margin-bottom: 12px; }
+.perdon-sesion { align-items: center; margin: 0; padding: 12px 16px; border-top: 1px solid var(--color-linea); font-size: 15px; color: var(--color-texto); }
+.perdon-sesion:first-child { border-top: 0; }
+.perdon-sesion span { flex: 1; }
+/* Cinco pestañas (coach y Boss): la activa enseña su nombre y el resto se estrecha para que quepan. */
+.pestanas .interior.cinco { gap: 0; padding: 0 6px; }
+.pestanas .interior.cinco button { min-width: 44px; padding: 0 9px; font-size: 13px; }
+.pestanas .interior.cinco button[aria-current=page] { padding: 0 12px; gap: 6px; }
+@media (max-width: 349px) { .pestanas .interior.cinco .texto-pestana { display: none !important; } }

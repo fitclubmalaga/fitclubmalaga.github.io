@@ -69,14 +69,16 @@
         'Termina con el botón de **guardar**. Puedes pasarla o corregirla hasta 7 días después, salvo que el club fije otro plazo.'] },
       COBRAR_LISTA,
       DESCUENTO,
-      { icono: 'reloj', titulo: 'Deudas y cobros fuera de clase', puntos: [
-        'En **Inicio → Pendiente de cobro** ves quién debe de tus actividades, cuánto y desde cuándo.',
-        'Pulsa **Cobrar** para saldar la deuda o vender un bono, el mes o el trimestre. También está en la ficha de cada participante.',
+      { icono: 'dinero', titulo: 'Deudas y cobros fuera de clase', puntos: [
+        'En **Dinero → Pendiente de cobro** ves quién debe de tus actividades, cuánto y desde cuándo.',
+        'Pulsa **Cobrar** para saldar la deuda o vender un bono, el mes, el trimestre o la **inscripción del club**. También está en la ficha de cada participante.',
+        'La inscripción se cobra una vez por persona y no lleva comisión.',
+        'Con **Perdonar** eliges qué sesiones dejan de deberse. Tienes que escribir el **motivo**. Si te equivocas, pulsa **Deshacer** en «Perdonado hace poco».',
         'Solo puedes cobrar a quien ha venido a tus actividades.',
         'Si te equivocas al cobrar en una lista, pulsa **Anular** junto al cobro y escribe el motivo. Puedes anular lo que cobraste tú, hasta 7 días después; el resto, pídeselo al Boss.',
         'Lo cobrado fuera de una lista se anula en **Cobrar**, en la misma persona: abajo salen los últimos cobros, con **Anular**.'] },
-      { icono: 'reloj', titulo: 'Tu caja y tu comisión', puntos: [
-        'En **Inicio → Tu caja** ves lo que has cobrado tú hoy y esta semana, en efectivo y por Bizum. Te sirve para cuadrar el dinero antes de entregarlo.',
+      { icono: 'dinero', titulo: 'Tu caja y tu comisión', puntos: [
+        'En la pestaña **Dinero** ves lo que has cobrado tú hoy, esta semana y este mes, en efectivo y por Bizum, y tus últimos cobros. Te sirve para cuadrar el dinero antes de entregarlo.',
         'Cuenta todo lo que cobras, también cuando sustituyes a otro coach. Lo anulado deja de contar.',
         'Si el club te ha puesto un porcentaje, ahí sale también **tu comisión** de este mes y del anterior: es un % de lo cobrado en tus actividades, ya con los descuentos, lo cobre quien lo cobre.'] },
       { icono: 'cal', titulo: 'Tus sesiones y actividades', puntos: [
@@ -125,21 +127,22 @@
         'Marca **✓ Vino** o **✗ Faltó**, o usa **Marcar a todos como que vinieron**. Con **+ Añadir cliente** apuntas a quien venga sin reserva.'] },
       COBRAR_LISTA,
       DESCUENTO,
-      { icono: 'reloj', titulo: 'Deudas, cobros y anulaciones', puntos: [
-        'En **Inicio → Pendiente de cobro** ves todo lo que se debe en el club, de lo más antiguo a lo más reciente.',
-        'Pulsa **Cobrar**, ahí o en la ficha de la persona, para saldar deudas o vender un bono, el mes o el trimestre.',
+      { icono: 'dinero', titulo: 'Deudas, cobros y anulaciones', puntos: [
+        'En **Dinero → Pendiente** ves todo lo que se debe en el club, de lo más antiguo a lo más reciente.',
+        'Pulsa **Cobrar**, ahí o en la ficha de la persona, para saldar deudas o vender un bono, el mes, el trimestre o la **inscripción** (una vez por persona, sin comisión).',
+        'Con **Perdonar** eliges qué sesiones dejan de deberse y escribes el **motivo**. Los coaches también pueden, solo en sus actividades. Queda apuntado quién lo hizo y tú puedes **Deshacer** cualquiera.',
         'Desde el día 22 la mensualidad se propone **proporcional** a los días que quedan. Ese día se puede cambiar en la configuración.',
         'Un cobro hecho en una lista no se borra: se **anula** en esa lista, con un motivo, y queda como devuelto. Tú puedes anular el de cualquiera y cuando quieras.',
         'Lo cobrado fuera de una lista se anula en **Cobrar**, en la misma persona: abajo salen los últimos cobros, con **Anular**.'] },
-      { icono: 'reloj', titulo: 'Panel del mes y comisiones', puntos: [
-        'En **Inicio → Dinero del club → Ver panel** tienes lo cobrado cada mes por actividad, concepto y forma de pago. Cambia de mes con **‹ ›**.',
-        'En cada coach ves **su caja** (lo que ha cobrado y te tiene que entregar) y **su comisión** (el % de lo cobrado en sus actividades, ya con los descuentos).',
+      { icono: 'dinero', titulo: 'El dinero del club y las comisiones', puntos: [
+        'En **Dinero → Resumen** tienes lo cobrado cada mes, comparado con los anteriores, por actividad, concepto y forma de pago, y los últimos cobros. Cambia de mes con **‹ ›** o tocando una barra.',
+        'En **Dinero → Coaches** ves de cada uno **su caja** (lo que ha cobrado y te tiene que entregar) y **su comisión** (el % de lo cobrado en sus actividades, ya con los descuentos).',
         'Pulsa **Poner %** o **Cambiar** para fijar su porcentaje y desde qué día vale. Lo cobrado antes de ese día conserva el que tenía.',
-        'Cada coach ve solo su comisión. Si no quieres que la vea, desmarca **Puede ver su comisión en su Inicio**.',
+        'Cada coach ve solo su comisión. Si no quieres que la vea, desmarca **Puede ver su comisión en su pestaña Dinero**.',
         'Si un coach sustituye a otro, la comisión es del coach de la actividad y el dinero cuenta en la caja de quien lo cobró.',
         'Un cobro anulado deja de contar en el mes en que se hizo: espera a cerrar las listas antes de pagar las comisiones.'] },
       { icono: 'reloj', titulo: 'Crear descuentos y premios', puntos: [
-        'En **Perfil → Descuentos y premios** pulsa **+ Nuevo descuento** y elige cuánto (% o €), en qué y en qué actividades.',
+        'En **Dinero → Ajustes** pulsa **+ Nuevo descuento** y elige cuánto (% o €), en qué y en qué actividades.',
         'El de **cumpleaños** se aplica los días que elijas, antes y después, o todo el mes. Necesita la fecha de nacimiento de la persona.',
         'Los que **elige quien cobra** (familiar, estudiante…) les salen a los coaches y a ti al cobrar.',
         'Un **premio** se concede en **Usuarios**, en la ficha de la persona, y se usa una vez.',
