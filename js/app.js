@@ -623,6 +623,7 @@
         h('div', { clase: 'fila' }, [h('span', { texto: 'Email' }), h('span', { clase: 'valor', texto: u.email })]),
         h('div', { clase: 'fila' }, [h('span', { texto: 'Rol' }), h('span', { clase: 'etiqueta', texto: NOMBRES_ROL[u.rol] || u.rol })])
       ]),
+      window.FitclubGuia ? window.FitclubGuia.seccion(UI, u.rol) : null, // solo la guía de su rol
       u.rol === 'USUARIO' ? seccionMisPagos() : null,
       u.rol === 'USUARIO' ? seccionMiSede() : null,
       h('p', { clase: 'seccion', texto: 'Apariencia' }),

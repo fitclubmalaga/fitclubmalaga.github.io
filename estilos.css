@@ -403,3 +403,19 @@ body { overscroll-behavior-y: contain; } /* sin el «actualizar» propio del nav
 #misPagos .que small { color: var(--color-texto-suave); font-size: 13px; }
 #misPagos .fila.anulado .valor { text-decoration: line-through; color: var(--color-texto-suave); }
 .cobro-pendiente .que small { white-space: normal; }
+
+/* Guía de la app por rol (Perfil → Ayuda, js/guia.js) */
+.fila-guia .principal small { white-space: normal; }
+.fila-guia svg { flex: none; color: var(--color-texto-suave); }
+.hoja-guia { text-align: left; }
+.hoja-guia h2 { padding-right: 44px; }
+.hoja-guia .subtitulo { margin-left: 0; }
+.apartado-guia { background: var(--color-tarjeta); border-radius: 16px; margin-top: 8px; }
+.apartado-guia summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; font-weight: 700; cursor: pointer; list-style: none; border-radius: 16px; }
+.apartado-guia summary::-webkit-details-marker { display: none; }
+.apartado-guia summary span { flex: 1; }
+.apartado-guia summary svg { flex: none; color: var(--color-acento); }
+.apartado-guia summary svg:last-child { color: var(--color-texto-suave); transition: transform .15s; }
+.apartado-guia[open] summary svg:last-child { transform: rotate(90deg); }
+.apartado-guia ul { margin: 0; padding: 0 16px 14px 32px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .apartado-guia summary svg:last-child { transition: none; } }
