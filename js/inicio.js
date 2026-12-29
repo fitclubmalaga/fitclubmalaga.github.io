@@ -269,6 +269,7 @@
         h('button', { type: 'button', clase: 'boton-mini secundario', texto: 'Ver', alClick: function () { U.irA('usuarios'); } })]));
       if (pend.length) caja.appendChild(h('section', { id: 'inicioPendiente', clase: 'inicio-seccion', 'aria-label': 'Pendiente de ti' }, [titulo('Pendiente de ti')].concat(pend)));
       seccionCobro(d);
+      var dinero = window.FitclubEconomia.seccionInicio(U, d); if (dinero) caja.appendChild(dinero); // hito 2.5
     }
     function icono(nombre, color, fondo) {
       var el = h('span', { clase: 'icono-caja', 'aria-hidden': 'true', style: 'background:' + fondo + ';color:' + color });
@@ -337,7 +338,8 @@
         if (abierta) {
           tarjeta.appendChild(cuerpo);
           if (conLista) {
-            window.FitclubEquipo.pintarLista(U, cuerpo, s.id, null, { compacta: true, alGuardar: function () { U.Api.llamar('inicio.datos').then(function (n) { estado.datos = n; }); } });
+            window.FitclubEquipo.pintarLista(U, cuerpo, s.id, null, { compacta: true, alGuardar: function () { U.Api.llamar('inicio.datos').then(function (n) { estado.datos = n; // la lista sigue abierta: solo se pone al día la caja
+              var vieja = caja.querySelector('#miCaja'), nueva = window.FitclubEconomia.seccionInicio(U, n); if (vieja && nueva) vieja.replaceWith(nueva); }).catch(function () { /* se verá al volver a entrar */ }); } });
           }
         }
         nodos.push(tarjeta);
@@ -374,6 +376,7 @@
       });
       if (rev.length) caja.appendChild(h('section', { id: 'inicioPendiente', clase: 'inicio-seccion', 'aria-label': 'Para revisar' }, [titulo('Para revisar')].concat(rev)));
       seccionCobro(d);
+      var dinero = window.FitclubEconomia.seccionInicio(U, d); if (dinero) caja.appendChild(dinero); // hito 2.5
     }
 
     // ---------------------------------------------------------------- Cliente
