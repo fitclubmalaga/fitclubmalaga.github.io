@@ -522,7 +522,7 @@
    * persona = {usuario_id, nombre, apellidos}. Lo que se puede cobrar, sus descuentos y los cobros que se pueden anular se piden al abrir (cobros.opciones).
    * Salda lo que debe (en las actividades de quien cobra) y/o vende bono, mes o trimestre. Una clave por cada apertura.
    */
-  function hojaCobroFuera(U, persona, alCobrar) {
+  function hojaCobroFuera(U, persona, alCobrar, propuesto) { // propuesto: tipo ya elegido al abrir ('INSCRIPCION')
     var h = U.h, clave = nuevaClave(), metodo = 'EFECTIVO';
     var capa = h('div', { clase: 'capa-compartir capa-cobro', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Cobrar a ' + persona.nombre });
     var cuerpo = h('div', { clase: 'caja-compartir hoja-cobro hoja-cobro-fuera' });
@@ -542,7 +542,8 @@
       function elegido() { return vend.filter(function (x) { return x.id === vender.value; })[0] || null; }
       var dto = campoDescuento(U, { persona: o.descuentos_persona, manuales: o.descuentos, alCambiar: ajustar,
         venta: function () { var v = elegido(); return v ? { base: v.propuesto_cent, tipo: v.tipo, actividad_id: v.actividad_id } : null; } });
-      function ajustar() { var v = elegido(); campoImporte.style.display = v ? '' : 'none'; casilla.style.display = v && debe ? '' : 'none'; if (v) importe.value = eurosLlano(v.propuesto_cent - dto.leer().cent).replace(' €', ''); }
+      var prendas = window.FitclubEconomia.camposPrendas(U, o.prendas.catalogo, o.prendas.suyas), zonaPrendas = h('div', { id: 'prendasCobro' }, [h('p', { clase: 'seccion', texto: 'Qué se lleva' }), prendas.nodo]);
+      function ajustar() { var v = elegido(); zonaPrendas.hidden = !v || v.tipo !== 'INSCRIPCION'; campoImporte.style.display = v ? '' : 'none'; casilla.style.display = v && debe ? '' : 'none'; if (v) importe.value = eurosLlano(v.propuesto_cent - dto.leer().cent).replace(' €', ''); }
       vender.addEventListener('change', function () { dto.refrescar(); ajustar(); });
       var seg = h('div', { clase: 'segmento', role: 'group', 'aria-label': 'Forma de pago' });
       [['EFECTIVO', 'Efectivo'], ['BIZUM', 'Bizum']].forEach(function (m) {
@@ -560,6 +561,7 @@
           if (ds.error) { error.appendChild(U.aviso('error', ds.error)); return; }
           if (imp === null || (imp < 1 && v.propuesto_cent > ds.cent)) { error.appendChild(U.aviso('error', 'Escribe un importe válido, por ejemplo 5 o 5,50.')); return; }
           datos.tarifa_id = v.id; if (imp > 0) datos.importe = importe.value; if (ds.envio) datos.descuento = ds.envio;
+          if (v.tipo === 'INSCRIPCION') datos.prendas = prendas.leer();
         }
         bCobrar.disabled = true; bCobrar.textContent = 'Cobrando…';
         // Si falla, se reintenta con la MISMA clave: no cobra dos veces.
@@ -568,8 +570,15 @@
       } });
       cuerpo.appendChild(h('button', { clase: 'cerrar-capa', type: 'button', 'aria-label': 'Cerrar', texto: '✕', alClick: cerrar }));
       cuerpo.appendChild(h('h2', { texto: 'Cobrar a ' + (persona.nombre + ' ' + (persona.apellidos || '')).trim() }));
-      cuerpo.appendChild(h('p', { clase: 'subtitulo', texto: (debe ? 'Debe ' + eurosLlano(debe) + '.' : 'No debe nada de tus actividades.') + (o.inscripcion_pagada ? ' Inscripción pagada el ' + diaMes(o.inscripcion_pagada) + ' de ' + o.inscripcion_pagada.slice(0, 4) + '.' : '') }));
-      [h('label', { clase: 'campo' }, [h('span', { texto: 'Qué paga' }), vender]), dto.nodo, campoImporte, casilla, seg, error, bCobrar].forEach(function (n) { cuerpo.appendChild(n); });
+      cuerpo.appendChild(h('p', { clase: 'subtitulo', texto: (debe ? 'Debe ' + eurosLlano(debe) + '.' : 'No debe nada de tus actividades.') + (o.inscripcion_pagada ? ' Inscripción pagada el ' + diaMes(o.inscripcion_pagada) + ' de ' + o.inscripcion_pagada.slice(0, 4) + '.' : o.inscripcion_previa ? ' Pagó la inscripción antes de usar la app.' : '') }));
+      [h('label', { clase: 'campo' }, [h('span', { texto: 'Qué paga' }), vender]), dto.nodo, campoImporte, zonaPrendas, casilla, seg, error, bCobrar].forEach(function (n) { cuerpo.appendChild(n); });
+      if (o.inscripcion_pagada || o.inscripcion_previa) cuerpo.appendChild(h('button', { clase: 'boton secundario', type: 'button', id: 'verEntrega', texto: 'Camiseta y calcetines', alClick: function () {
+        cerrar(); window.FitclubEconomia.hojaEntrega(U, persona, o.prendas.catalogo, o.prendas.suyas, function (r) { if (alCobrar) alCobrar(r); });
+      } }));
+      if (o.puede_quitar_previa) cuerpo.appendChild(h('button', { clase: 'boton enlace', type: 'button', id: 'quitarPrevia', texto: 'No la había pagado: quitar la marca', alClick: function () {
+        error.innerHTML = '';
+        U.Api.llamar('inscripcion.previa', { ids: [persona.usuario_id], pagada: false }).then(function (r) { cerrar(); if (alCobrar) alCobrar(r); }).catch(function (e) { error.appendChild(U.aviso('error', e.mensaje)); });
+      } }));
       if (o.pagos.length) {
         cuerpo.appendChild(h('p', { clase: 'seccion', texto: 'Cobrado fuera de una sesión' }));
         o.pagos.forEach(function (pg) {
@@ -583,6 +592,8 @@
             } })]));
         });
       }
+      var pre = propuesto && vend.filter(function (v) { return v.tipo === propuesto; })[0];
+      if (pre) { vender.value = pre.id; saldar.checked = false; } // se vino a cobrar solo eso; la casilla sigue a la vista
       dto.refrescar();
       ajustar();
     }
