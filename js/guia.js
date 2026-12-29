@@ -75,6 +75,10 @@
         'Solo puedes cobrar a quien ha venido a tus actividades.',
         'Si te equivocas al cobrar en una lista, pulsa **Anular** junto al cobro y escribe el motivo. Puedes anular lo que cobraste tú, hasta 7 días después; el resto, pídeselo al Boss.',
         'Lo cobrado fuera de una lista se anula en **Cobrar**, en la misma persona: abajo salen los últimos cobros, con **Anular**.'] },
+      { icono: 'reloj', titulo: 'Tu caja y tu comisión', puntos: [
+        'En **Inicio → Tu caja** ves lo que has cobrado tú hoy y esta semana, en efectivo y por Bizum. Te sirve para cuadrar el dinero antes de entregarlo.',
+        'Cuenta todo lo que cobras, también cuando sustituyes a otro coach. Lo anulado deja de contar.',
+        'Si el club te ha puesto un porcentaje, ahí sale también **tu comisión** de este mes y del anterior: es un % de lo cobrado en tus actividades, ya con los descuentos, lo cobre quien lo cobre.'] },
       { icono: 'cal', titulo: 'Tus sesiones y actividades', puntos: [
         '**Mis sesiones** reúne las tuyas, con su lista.',
         'En **Semana del club** ves todas. Con **Generar sesiones** creas las de tus lugares: elige actividades y periodo. No duplica las que ya existen.',
@@ -127,6 +131,13 @@
         'Desde el día 22 la mensualidad se propone **proporcional** a los días que quedan. Ese día se puede cambiar en la configuración.',
         'Un cobro hecho en una lista no se borra: se **anula** en esa lista, con un motivo, y queda como devuelto. Tú puedes anular el de cualquiera y cuando quieras.',
         'Lo cobrado fuera de una lista se anula en **Cobrar**, en la misma persona: abajo salen los últimos cobros, con **Anular**.'] },
+      { icono: 'reloj', titulo: 'Panel del mes y comisiones', puntos: [
+        'En **Inicio → Dinero del club → Ver panel** tienes lo cobrado cada mes por actividad, concepto y forma de pago. Cambia de mes con **‹ ›**.',
+        'En cada coach ves **su caja** (lo que ha cobrado y te tiene que entregar) y **su comisión** (el % de lo cobrado en sus actividades, ya con los descuentos).',
+        'Pulsa **Poner %** o **Cambiar** para fijar su porcentaje y desde qué día vale. Lo cobrado antes de ese día conserva el que tenía.',
+        'Cada coach ve solo su comisión. Si no quieres que la vea, desmarca **Puede ver su comisión en su Inicio**.',
+        'Si un coach sustituye a otro, la comisión es del coach de la actividad y el dinero cuenta en la caja de quien lo cobró.',
+        'Un cobro anulado deja de contar en el mes en que se hizo: espera a cerrar las listas antes de pagar las comisiones.'] },
       { icono: 'reloj', titulo: 'Crear descuentos y premios', puntos: [
         'En **Perfil → Descuentos y premios** pulsa **+ Nuevo descuento** y elige cuánto (% o €), en qué y en qué actividades.',
         'El de **cumpleaños** se aplica los días que elijas, antes y después, o todo el mes. Necesita la fecha de nacimiento de la persona.',
