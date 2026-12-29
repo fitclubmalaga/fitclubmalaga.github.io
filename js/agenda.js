@@ -16,9 +16,11 @@
   // ---- Precios (hito 2.1) ----
   /** 3500 → «35»; 550 → «5,50» (para los campos del editor). */
   function importeCampo(cent) { if (cent === '' || cent === null || cent === undefined) return ''; var e = Math.floor(cent / 100), c = cent % 100; return e + (c ? ',' + (c < 10 ? '0' : '') + c : ''); }
+  /** Cuánto se ahorra con un bono respecto a pagar sueltas: 20 (%) o 0. */
+  function ahorroBono(cent, sesiones, sueltaCent) { return cent > 0 && sesiones > 0 && sueltaCent > 0 ? Math.max(0, Math.round((1 - cent / (sesiones * sueltaCent)) * 100)) : 0; }
   /** Texto corto de un precio para la Agenda del cliente: «Suelta 5 €», «Bono 10: 40 €», «Mes 35 €». */
   function precioCorto(t) {
-    return t.tipo === 'SUELTA' ? 'Suelta ' + t.precio : t.tipo === 'BONO' ? 'Bono ' + t.sesiones + ': ' + t.precio : t.tipo === 'MES' ? 'Mes ' + t.precio : 'Trimestre ' + t.precio;
+    return t.tipo === 'SUELTA' ? 'Suelta ' + t.precio : t.tipo === 'BONO' ? (t.nombre_propio ? t.nombre_propio + ' (' + t.sesiones + '): ' : 'Bono ' + t.sesiones + ': ') + t.precio : t.tipo === 'MES' ? 'Mes ' + t.precio : 'Trimestre ' + t.precio;
   }
   /**
    * Miniatura de mapa de una sede: teselas de OpenStreetMap centradas en su ubicación «lat,lng» (sin clave).
@@ -205,7 +207,10 @@
           })(),
           (function () { // precios (hito 2.1), solo para el cliente
             var pr = esCliente && !cancelada && ui.semana && ui.semana.precios ? ui.semana.precios[s.actividad_id] : null;
-            return pr ? h('small', { clase: 'precios', texto: pr.map(function (t) { return precioCorto(t).replace(/ /g, '\u00a0'); }).join(' · ') }) : null; // cada precio, sin partir
+            return pr ? h('small', { clase: 'precios', texto: pr.map(function (t) {
+              var suelta = pr.filter(function (x) { return x.tipo === 'SUELTA'; })[0], ah = t.tipo === 'BONO' && suelta ? ahorroBono(t.precio_cent, t.sesiones, suelta.precio_cent) : 0;
+              return (precioCorto(t) + (ah ? ' (−' + ah + ' %)' : '')).replace(/ /g, '\u00a0');
+            }).join(' · ') }) : null; // cada precio, sin partir
           })()
         ])
       ];
@@ -599,21 +604,32 @@
       var otras = g0.actividades.filter(function (x) { return x.id !== a.id; });
       var listaBonos = h('div', { clase: 'bonos' });
       function filaBono(b) {
-        var ses = h('input', { type: 'number', clase: 'bSesiones', min: '2', max: '100', inputmode: 'numeric', 'aria-label': 'Sesiones del bono' }); ses.value = b ? b.sesiones : '';
-        var dur = h('input', { type: 'number', clase: 'bDias', min: '7', max: '730', inputmode: 'numeric', 'aria-label': 'Días que dura el bono' }); dur.value = b ? b.dias_validez : '';
+        var ses = h('input', { type: 'number', clase: 'bSesiones', min: '1', max: '500', inputmode: 'numeric', 'aria-label': 'Sesiones del bono' }); ses.value = b ? b.sesiones : '';
+        var dur = h('input', { type: 'number', clase: 'bDias', min: '1', max: '3650', inputmode: 'numeric', placeholder: '—', 'aria-label': 'Días que dura el bono (vacío = no caduca)' }); dur.value = b ? b.dias_validez : '';
         var pre = h('input', { type: 'text', clase: 'bPrecio', inputmode: 'decimal', autocomplete: 'off', 'aria-label': 'Precio del bono en euros' }); pre.value = b ? importeCampo(b.precio_cent) : '';
+        var nom = h('input', { type: 'text', clase: 'bNombre', maxlength: '40', autocomplete: 'off', placeholder: 'Nombre (opcional): Bono verano…', 'aria-label': 'Nombre del bono' }); nom.value = b ? b.nombre_propio || '' : '';
+        // Descuento del bono (hito 2.4): % respecto a pagar las sesiones sueltas. Escribirlo calcula el precio, y al revés.
+        var pct = h('input', { type: 'text', clase: 'bPct', inputmode: 'decimal', autocomplete: 'off', placeholder: '—', 'aria-label': 'Descuento del bono en tanto por ciento' });
+        function cent(v) { v = String(v).replace(/[€%\s]/g, '').replace(',', '.'); return /^\d+(\.\d{1,2})?$/.test(v) ? Math.round(parseFloat(v) * 100) : 0; }
+        function alPct() { var a1 = ahorroBono(cent(pre.value), Number(ses.value), cent(tSuelta.value)); pct.value = a1 ? String(a1) : ''; pct.disabled = !cent(tSuelta.value); }
+        pct.addEventListener('input', function () {
+          var p = cent(pct.value) / 100, total = Number(ses.value) * cent(tSuelta.value);
+          if (total > 0 && p > 0 && p < 100) pre.value = importeCampo(Math.round(total * (100 - p) / 100 / 5) * 5);
+        });
+        [ses, pre, tSuelta].forEach(function (x) { x.addEventListener('input', alPct); });
+        alPct();
         var casillas = otras.length ? h('div', { clase: 'bValidaEn', role: 'group', 'aria-label': 'También vale en' }, [h('small', { texto: 'También vale en:' })].concat(otras.map(function (o) {
           var c = h('input', { type: 'checkbox', value: o.id }); c.checked = !!(b && b.valida_en && b.valida_en.indexOf(o.id) >= 0);
           return h('label', { clase: 'casilla-mini' }, [c, h('span', { texto: o.nombre })]);
         }))) : null;
         var fila = h('div', { clase: 'bono-fila' }, [
+          h('div', { clase: 'bono-cabeza' }, [nom, h('button', { clase: 'boton-mini secundario', type: 'button', 'aria-label': 'Quitar este bono', texto: '✕', alClick: function () { fila.remove(); } })]),
           h('div', { clase: 'bono-datos' }, [
             h('label', {}, [h('small', { texto: 'Sesiones' }), ses]), h('label', {}, [h('small', { texto: 'Días' }), dur]),
-            h('label', {}, [h('small', { texto: 'Precio €' }), pre]),
-            h('button', { clase: 'boton-mini secundario', type: 'button', 'aria-label': 'Quitar este bono', texto: '✕', alClick: function () { fila.remove(); } })
+            h('label', {}, [h('small', { texto: 'Dto. %' }), pct]), h('label', {}, [h('small', { texto: 'Precio €' }), pre])
           ]), casillas]);
         fila._leer = function () {
-          return { tipo: 'BONO', precio: pre.value, sesiones: ses.value === '' ? '' : Number(ses.value), dias_validez: dur.value === '' ? '' : Number(dur.value),
+          return { id: b ? b.id : '', nombre: nom.value, tipo: 'BONO', precio: pre.value, sesiones: ses.value === '' ? '' : Number(ses.value), dias_validez: dur.value === '' ? '' : Number(dur.value),
             valida_en: casillas ? Array.prototype.slice.call(casillas.querySelectorAll('input:checked')).map(function (c) { return c.value; }) : [] };
         };
         return fila;
@@ -631,7 +647,7 @@
           h('label', {}, [h('small', { texto: 'Sesión suelta €' }), tSuelta]), h('label', {}, [h('small', { texto: 'Mensualidad €' }), tMes]),
           h('label', {}, [h('small', { texto: 'Trimestre €' }), tTri])]),
         listaBonos, bAnadirBono,
-        h('p', { clase: 'subtitulo', style: 'margin:6px 0 0', texto: 'Vacío = no se ofrece. Cambiar un precio no cambia lo ya cobrado.' })
+        h('p', { clase: 'subtitulo', style: 'margin:6px 0 0', texto: 'Vacío = no se ofrece. En los bonos, escribe el precio o el descuento sobre la sesión suelta, y deja los días vacíos si no caduca. Cambiar un precio no cambia lo ya cobrado.' })
       ]);
 
       var bGuardar = h('button', { clase: 'boton', type: 'button', texto: 'Guardar actividad', alClick: function () {
